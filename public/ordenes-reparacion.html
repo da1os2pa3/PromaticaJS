@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordenes de Reparacion</title>
+    <!-- Fuente Inter cargada desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link rel="stylesheet" href="css/global.css">
+    <link rel="stylesheet" href="css/ordenes-reparacion/ordenes-reparacion.css">
+</head>
+
+
+<body>
+
+    <!-- avisos que reemplazan al alert -->
+    <div id="contenedorAvisos" class="contenedor-avisos"></div>
+
+    <header class="barra-superior">
+        <div class="empresa-info">
+            <span class="logo-empresa">PM</span>
+            <span class="nombre-empresa">Promatica Computacion</span>
+            <span class="nombre-sistema">| Ordenes de Reparacion</span>
+        </div>
+    </header>
+
+    <main class="cuerpo-principal pantalla-listado">
+
+        <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+
+        <!-- Linea de arriba de la tabla : orden - filtros y busquedas -->
+        <div id="controlesSuperiores" class="controles-superiores">
+
+            <div class="icono-modulo">🧑‍🔧</div>
+
+            <!-- BLOQUE IZQUIERDO: Búsqueda -->
+            <div class="grupo-filtros-avanzados">
+
+                <!-- BUSQUEDA -->
+                <div class="filtro-item">
+
+                    <label for="textoBuscar">Buscar:</label>
+                    <div class="input-con-icono">
+                        <span class="material-symbols-outlined icono-input">search</span>
+                        <input type="text" id="textoBuscar" placeholder="Nombre del cliente">
+                    </div>
+                    <button id="btnBuscar" class="btn-accion secundario" type="button" title="Buscar">
+                        <span class="material-symbols-outlined">search</span>
+                    </button>
+                    <button id="btnMostrarTodos" class="btn-accion secundario" type="button" title="Mostrar todos">
+                        <span class="material-symbols-outlined">refresh</span>
+                    </button>
+                </div>
+
+                <!-- CAMBIO DE ESTADO -->
+                <div class="filtro-item">
+                    <label for="filtrarEstado">Estado:</label>
+                    <select id="filtrarEstado" class="filtro-estado">
+                        <option value="activo">Solo activas</option>
+                        <option value="inactivo">Solo inactivas</option>
+                        <option value="todos">Todas</option>
+                    </select>
+                </div>
+
+                <!-- RETIRADAS / TODAS -->
+                <div class="filtro-item">
+                    <label for="filtrarRetiradas">No retiradas/Todas:</label>
+                    <select id="filtrarRetiradas" class="filtro-estado">
+                        <option value="no_retiradas">No retiradas</option>
+                        <option value="todas">Todas</option>
+                    </select>
+                </div>
+
+                <!-- SELECT CAMBIO DE ORDEN -->
+                <div class="filtro-item">
+                    <label for="ordenarPor">Ordenar:</label>
+                    <select id="ordenarPor" class="filtro-estado">
+                        <option value="fecha_ingreso">Fecha de ingreso</option>
+                        <!-- <option value="rubro_marca_descripcion">Rubro+Marca+Descripcion</option> -->
+                    </select>
+                </div>
+
+                <!-- BLOQUE DERECHO: Ir al inicio / final de la tabla -->
+                <div class="grupo-navegacion">
+                    <button id="btnIrArriba" class="btn-accion secundario" type="button" title="Ir al principio">
+                        <span class="material-symbols-outlined">vertical_align_top</span>
+                    </button>
+                    <button id="btnIrAbajo" class="btn-accion secundario" type="button" title="Ir al final">
+                        <span class="material-symbols-outlined">vertical_align_bottom</span>
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- :::::::::::::::::::::::::::::::::::::::: TABLA :::::::::::::::::::::::::::::::::::::::::::::::::: -->
+
+        <!-- Tabla -->
+        <div id="vistaListado" class="vista-listado">
+            <div class="table-responsive panel">
+                <div class="tabla-contenedor">
+                    <table id="tablaOrdenesReparacion">
+                        <thead>
+                            <tr>
+                                <th class="col-id">id</th>
+                                <th class="col-or_num_orden">Nro. Orden</th>
+                                <th class="col-fecha_ingreso">Fecha Ingreso</th>
+                                <th class="col-fecha_egreso">Fecha Egreso</th>
+                                <th class="col-or_nombre_cliente">Cliente</th>
+                                <th class="col-total">Total orden</th>
+                                <th class="col-tot_partes">Total partes</th>
+                                <th class="col-tot_mano_obra">Total MO</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoTablaOrdenesReparacion">
+                            <!-- Aquí se insertan las filas de datos -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="mensajeTabla" class="mensaje-tabla" style="display: none;"></div>
+            </div>
+
+            <!-- ::::::::::::::::::::::::::::::::::::: BOTONES :::::::::::::::::::::::::::::::::::::::::::::::: -->
+
+            <!-- Controles de gestión (ocultos al inicio) -->
+            <!-- <div id="controlesGestion" class="controles-gestion" style="display: none;"> -->
+            <!-- Controles de gestión visibles al cargar la pantalla -->
+            <div id="controlesGestion" class="controles-gestion">
+                <button id="btnNuevo" class="btn-accion nuevo"><span class="material-symbols-outlined">add</span>
+                    Nuevo
+                </button>
+                <button id="btnEditar" class="btn-accion editar"><span
+                        class="material-symbols-outlined">edit_note</span>
+                    Editar
+                </button>
+                <button id="btnBorrar" class="btn-accion borrar"><span class="material-symbols-outlined">delete</span>
+                    Borrar
+                </button>
+                <button id="btnReactivar" class="btn-accion reactivar"><span
+                        class="material-symbols-outlined">refresh</span>
+                    Reactivar
+                </button>
+                <button id="btnEstadisticas" class="btn-accion secundario"><span
+                        class="material-symbols-outlined">bar_chart</span>
+                    Estadisticas
+                </button>
+                <button id="btnInformeTecnico" class="btn-accion secundario"><span
+                        class="material-symbols-outlined">description</span>
+                    Informe Tecnico
+                </button>
+                <button id="btnImprimirOrden" class="btn-accion secundario"><span
+                        class="material-symbols-outlined">print</span>
+                    Imprimir Orden
+                </button>
+                <button id="btnSalir" class="btn-accion salir">
+                    Salir
+                </button>
+            </div>
+
+        </div> <!-- NUEVO: cierra vistaListado -->
+
+
+        <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+        <!-- :::::::::::::::::::::::::::::::::::: FORMULARIOS ::::::::::::::::::::::::::::::::::::::::::: -->
+        <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+
+
+        <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+        <!--                   Formulario de carga/edición (oculto al inicio) -->
+        <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+
+
+        <!-- Formulario de carga/edición (oculto al inicio) -->
+        <div id="vistaFormulario" class="vista-formulario panel" style="display: none;">
+            <form id="formOrdenesReparacion">
+                <div class="titulo-seccion">
+                    <div class="icono-modulo">🧑‍🔧</div>
+                    <h2 class="titulo-formulario">Ordenes de reparacion</h2>
+                </div>
+
+                <!-- DATOS ORDEN Y CLIENTE -->
+                <section class="seccion-form">
+                    <h3 class="seccion-titulo">
+                        <span class="material-symbols-outlined">receipt_long</span> Datos de orden y cliente
+                    </h3>
+                    <div class="grilla-formulario">
+
+                        <!-- Numero de orden -->
+                        <div class="grupo-input">
+                            <label for="numorden">Número de orden</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="numorden" name="or_num_orden" placeholder="Número de orden"
+                                    readonly>
+                            </div>
+                        </div>
+
+                        <!-- Nombre cliente -->
+                        <div class="grupo-input">
+
+                            <label for="cliente">Cliente</label>
+                            <div class="input-con-icono">
+
+                                <span class="material-symbols-outlined icono-input">person</span>
+                                <input type="text" id="cliente" name="or_nombre_cliente"
+                                    placeholder="Nombre del cliente">
+                                <!-- boton seleccion del cliente -->
+                                <button id="btnSelectCliente" class="btn-buscar-sel" type="button"
+                                    title="Seleccionar cliente">
+                                    <span class="material-symbols-outlined">person_search</span>
+                                </button>
+
+                            </div>
+                            <!-- codigo de cliente oculto -->
+                            <input type="hidden" id="cod_cliente" name="or_idcliente">
+
+                        </div>
+
+
+                        <!-- Fecha y hora de ingreso del equipo-->
+                        <div class="grupo-input">
+                            <label for="fecha_ingreso">Fecha y hora de ingreso</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">calendar_month</span>
+                                <input type="datetime-local" id="fecha_ingreso" name="fecha_ingreso" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Fecha y hora de egreso del equipo-->
+                        <div class="grupo-input">
+                            <label for="fecha_egreso">Fecha y hora de egreso</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">calendar_month</span>
+                                <input type="datetime-local" id="fecha_egreso" name="fecha_egreso" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Saldo actual del cliente - campo calculado no es de la tabla -->
+                        <div class="grupo-input">
+                            <label for="saldo_cliente">Saldo actual del cliente</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">account_balance_wallet</span>
+                                <input type="text" class="saldo-deudor" id="saldo_cliente" placeholder="Saldo actual"
+                                    readonly>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- TOTALES -->
+                <section class="seccion-form">
+
+                    <h3 class="seccion-titulo">
+                        <span class="material-symbols-outlined">receipt_long</span> Totales
+                    </h3>
+
+                    <div class="grilla-formulario">
+
+                        <!-- Total mano de obra -->
+                        <div class="grupo-input">
+                            <label for="total-mano-obra">Total mano de obra</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">attach_money</span>
+                                <input type="text" id="total-mano-obra" name="tot_mano_obra"
+                                    placeholder="Total Mano de obra" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Total partes -->
+                        <div class="grupo-input">
+                            <label for="total-partes">Total partes</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">attach_money</span>
+                                <input type="text" id="total-partes" name="tot_partes" placeholder="Total partes"
+                                    readonly>
+                            </div>
+                        </div>
+
+                        <!-- Total a cobrar -->
+                        <div class="grupo-input">
+                            <label for="total-cobrar">Total a cobrar</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">attach_money</span>
+                                <input type="text" id="total-cobrar" name="calc-total-cobrar" placeholder="Calculado"
+                                    readonly>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- EQUIPO -->
+                <section class="seccion-form">
+                    <h3 class="seccion-titulo">
+                        <span class="material-symbols-outlined">phone_android</span> Equipo
+                    </h3>
+
+                    <div class="grilla-formulario">
+
+                        <!-- que equipo ingresa descripcion empleado -->
+                        <div class="grupo-input">
+                            <label for="equipo-ingresa">Equipo que ingresa</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="equipo-ingresa" name="equ_ingresa"
+                                    placeholder="Descripcion equipo que ingresa">
+                            </div>
+                        </div>
+
+                        <!-- Grupo del equipo -->
+                        <div class="grupo-input">
+                            <label for="grupo-equipo">Grupo equipo</label>
+                            <select id="grupo-equipo" class="grupo-equipo" name="equ_grupo">
+                                <option value="">Seleccione un grupo para el equipo</option>
+                            </select>
+                        </div>
+
+                        <!-- Numero de serie -->
+                        <div class="grupo-input">
+                            <label for="numero-serie">Numero de serie</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="numero-serie" name="equ_nroserie" placeholder="Numero de serie">
+                            </div>
+                        </div>
+
+                        <!-- Procesador -->
+                        <div class="grupo-input">
+                            <label for="procesador">Procesador</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="procesador" name="equ_procesador" placeholder="Procesador">
+                            </div>
+                        </div>
+
+                        <!-- Memoria RAM -->
+                        <div class="grupo-input">
+                            <label for="memoria-ram">Memoria RAM</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="memoria-ram" name="equ_ram" placeholder="Memoria RAM">
+                            </div>
+                        </div>
+
+                        <!-- Discos -->
+                        <div class="grupo-input">
+                            <label for="discos">Discos</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="discos" name="equ_discos" placeholder="Discos">
+                            </div>
+                        </div>
+
+                        <!-- Sistema Operativo -->
+                        <div class="grupo-input">
+                            <label for="sistema-operativo">Discos</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="sistema-operativo" name="equ_sist_oper"
+                                    placeholder="Sistema Operativo">
+                            </div>
+                        </div>
+
+                        <!-- Accesorios -->
+                        <div class="grupo-input">
+                            <label for="accesorios">Accesorios</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="accesorios" name="equ_accesorios" placeholder="Accesorios">
+                            </div>
+                        </div>
+
+                        <!-- Estado al ingresar -->
+                        <div class="grupo-input">
+                            <label for="estado-ingreso">Estado al ingresar</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="estado-ingreso" name="equ_estado"
+                                    placeholder="Estado al ingresar">
+                            </div>
+                        </div>
+
+                        <!-- Observaciones -->
+                        <div class="grupo-input">
+                            <label for="observaciones">Observaciones</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="observaciones" name="equ_obser" placeholder="Observaciones">
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- REQUERIMIENTOS Y DIAGNOSTICO -->
+                <section class="seccion-form">
+                    <h3 class="seccion-titulo">
+                        <span class="material-symbols-outlined">phone_android</span> Requerimientos y Diagnostico
+                    </h3>
+
+                    <div class="grilla-formulario">
+
+                        <!-- Cuentas correo y contraseñas instaladas -->
+                        <div class="grupo-input">
+                            <label for="cuentas-correo-instaladas">Cuentas correo y contraseñas instaladas</label>
+                            <div class="input-con-icono">
+                                <span class="material-symbols-outlined icono-input">tag</span>
+                                <input type="text" id="cuentas-correo-instaladas" name="dat_ctaycontr"
+                                    placeholder="Cuentas correo y contraseñas instaladas">
+                            </div>
+                        </div>
+
+                        <!-- Requerimiento -->
+                        <section class="seccion-form">
+                            <h3 class="seccion-titulo">
+                                <span class="material-symbols-outlined">notes</span> Requerimiento
+                            </h3>
+                            <div class="grupo-input">
+                                <textarea id="requerido" name="dat_requerido" rows="3"
+                                    placeholder="Requerimiento"></textarea>
+                            </div>
+                        </section>
+
+                        <!-- Diagnostico -->
+                        <section class="seccion-form">
+                            <h3 class="seccion-titulo">
+                                <span class="material-symbols-outlined">notes</span> Diagnostico
+                            </h3>
+                            <div class="grupo-input">
+                                <textarea id="diagnostico" name="inf_diagnostico" rows="3"
+                                    placeholder="Diagnostico"></textarea>
+                            </div>
+                        </section>
+
+                        <!-- OBSERVACIONES -->
+                        <section class="seccion-form">
+                            <h3 class="seccion-titulo">
+                                <span class="material-symbols-outlined">notes</span> Observaciones
+                            </h3>
+                            <div class="grupo-input">
+                                <textarea id="observaciones" name="observaciones" rows="3"
+                                    placeholder="Observaciones"></textarea>
+                            </div>
+                        </section>
+
+                    </div>
+
+                </section>
+
+
+                <!-- PRESUPUESTO -->
+                <section class="seccion-form">
+                    <h3 class="seccion-titulo">
+                        <span class="material-symbols-outlined">phone_android</span> Presupuesto
+                    </h3>
+
+                    <div class="grilla-formulario">
+
+                        <!-- Presupuesto -->
+                        <section class="seccion-form">
+                            <h3 class="seccion-titulo">
+                                <span class="material-symbols-outlined">notes</span> Presupuesto
+                            </h3>
+                            <div class="grupo-input">
+                                <textarea id="presupuesto" name="inf_presupuesto" rows="3"
+                                    placeholder="Presupuesto"></textarea>
+                            </div>
+                        </section>
+
+                    </div>
+
+                </section>
+
+
+                <!-- TRABAJO REALIZADO REPUESTOS -->
+                <section class="seccion-form">
+                    <h3 class="seccion-titulo">
+                        <span class="material-symbols-outlined">phone_android</span> Trabajo realizado - Partes
+                        agregadas/reemplazadas
+                    </h3>
+
+                    <div class="grilla-formulario">
+
+                        <!-- Trabajo realizado -->
+                        <section class="seccion-form">
+                            <h3 class="seccion-titulo">
+                                <span class="material-symbols-outlined">notes</span> Trabajo realizado
+                            </h3>
+                            <div class="grupo-input">
+                                <textarea id="trabajo-realizado" name="trab_realizado" rows="3"
+                                    placeholder="Trabajo realizado"></textarea>
+                            </div>
+                        </section>
+
+                        <!-- Trabajo partes -->
+                        <section class="seccion-form">
+                            <h3 class="seccion-titulo">
+                                <span class="material-symbols-outlined">notes</span> Trabajo partes
+                            </h3>
+                            <div class="grupo-input">
+                                <textarea id="trabajo-partes" name="trab_partes" rows="3"
+                                    placeholder="Trabajo partes"></textarea>
+                            </div>
+                        </section>
+
+                        <!-- Trabajo anotaciones aclaraciones -->
+                        <section class="seccion-form">
+                            <h3 class="seccion-titulo">
+                                <span class="material-symbols-outlined">notes</span> Anotaciones complementarias
+                            </h3>
+                            <div class="grupo-input">
+                                <textarea id="anotaciones" name="trab_anotacion" rows="3"
+                                    placeholder="Anotaciones complementarias"></textarea>
+                            </div>
+                        </section>
+
+                        <!-- Anotaciones privadas -->
+                        <section class="seccion-form">
+                            <h3 class="seccion-titulo">
+                                <span class="material-symbols-outlined">lock</span> Anotaciones privadas
+                            </h3>
+                            <div class="grupo-input">
+                                <textarea id="anotaciones-privadas" name="trab_privado" rows="3"
+                                    placeholder="Anotaciones privadas"></textarea>
+                            </div>
+                        </section>
+
+                    </div>
+
+                </section>
+
+                <div class="acciones-formulario">
+                    <button id="btnGuardar" class="btn-accion guardar" type="submit">
+                        <span class="material-symbols-outlined">save</span> Guardar
+                    </button>
+                    <button id="btnCancelar" class="btn-accion cancelar" type="button">
+                        <span class="material-symbols-outlined">close</span> Volver
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+
+    </main>
+
+
+    <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+    <!--       Formulario de Seleccion (viejo  SEL) usado en forma general (oculto al inicio) -->
+    <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+
+
+    <!-- Modal para el SEL asi aparece arriba de la otra -->
+    <div id="modalSeleccion" class="modal-overlay" style="display: none;">
+        <div class="modal-dialog">
+            <div class="titulo-formulario-sel">
+                <span class="material-symbols-outlined">search</span>
+                <h3 id="tituloSeleccion" class="modal-titulo"> </h3>
+            </div>
+
+            <div class="formulario-sel">
+
+                <!-- Filtro por texto ingresado -->
+                <div class="grupo-input">
+                    <label for="buscarItemSel">Buscar por item ingresado</label>
+                    <div class="input-con-icono">
+
+                        <!-- <span class="material-symbols-outlined icono-input">search</span> -->
+                        <input type="text" id="buscarItemSel" placeholder="Ingrese item para buscar...">
+
+                        <button id="btnBuscarSel" class="btn-buscar-sel" type="button" title="Buscar item">
+                            <span class="material-symbols-outlined">search</span>
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="tabla-sel">
+                    <table id="tablaSeleccion">
+                        <thead id="cabeceraSeleccion">
+
+                        </thead>
+                        <tbody id="cuerpoTablaSeleccion">
+                            <!-- Aquí se insertan las filas de datos -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="modal-botones">
+                <button id="btnCancelarSel" class="btn-modal cancelar">Cancelar</button>
+                <button id="btnSeleccionarSel" class="btn-modal confirmar">Seleccionar</button>
+            </div>
+
+        </div>
+    </div>
+
+
+
+    <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+    <!--                  Ventanas o funciones complementarias de los formularios -->
+    <!-- :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: -->
+
+
+    <!-- Modal de confirmación (agregado por seguridad) -->
+
+    <div id="modalConfirmacion" class="modal-overlay" style="display: none;">
+        <div class="modal-dialog">
+            <h3 class="modal-titulo">Confirmar eliminación</h3>
+            <p id="textoConfirmacion" class="modal-texto">¿Estás seguro de que quieres eliminar esta Orden?</p>
+            <div class="modal-botones">
+                <button id="btnCancelarBorrado" class="btn-modal cancelar">Cancelar</button>
+                <button id="btnConfirmarBorrado" class="btn-modal confirmar">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensaje genérico (lo movemos a la raíz) -->
+    <div id="mensaje" class="mensaje" style="display: none;"></div>
+
+
+    <script src="js/comun.js"></script>
+    <script src="js/ordenes-reparacion.js"></script>
+    <script src="/js/menu.js"></script>
+
+</body>
+
+</html>

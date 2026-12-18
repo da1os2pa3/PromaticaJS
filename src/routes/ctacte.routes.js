@@ -38,11 +38,64 @@ router.get('/:idCliente', async (req, res) => {
         });
 
         res.json({ movimientos, saldoFinal: saldo });
+
     } catch (error) {
+
         console.error(error);
         res.status(500).json({ error: 'Error al leer la cuenta corriente' });
     }
 });
+
+
+
+
+// ==========================================================================================================
+// GET - Utilizado en ordenes de reparacion para informar el saldo del cliente que esta ingresando equipo a reparacion
+// ==========================================================================================================
+
+// éscribí una ruta nueva GET /:idCliente/saldo que devuelva el saldo de un cliente. Tiene que:
+// Validar el id igual que tu otra ruta (400 si no es un entero).
+// Hacer un solo SELECT con SUM(cc_ingreso - cc_egreso) sobre ctacte, filtrando por cc_idcliente = ?. Para que un 
+// cliente sin movimientos dé 0 en vez de NULL, usá COALESCE(..., 0).
+// Responder { saldo }, redondeado a centavos como en tu otra ruta.
+// Usar async/await con try/catch, como el resto.
+
+router.get('/:idCliente/saldo', async (req, res) => {
+
+    try {
+
+        const idCliente = Number(req.params.idCliente);
+
+        if (!Number.isInteger(idCliente)) {
+            return res.status(400).json({ error: 'Id de cliente inválido' });
+        }
+
+        const filas = await query(
+            `SELECT COALESCE(SUM(cc_ingreso), 0) - COALESCE(SUM(cc_egreso), 0) AS saldo
+            FROM ctacte
+            WHERE cc_idcliente = ?`,
+            [idCliente]
+        );
+
+        const saldo = Math.round(Number(filas[0].saldo) * 100) / 100;
+        res.json({ saldo });
+
+    } catch (error) {
+
+        console.error(error);
+        res.status(500).json({ error: 'Error al leer la cuenta corriente' });
+
+    }
+});
+
+
+
+
+
+
+
+
+
 
 
 // ===========================================================================================================
@@ -109,11 +162,6 @@ router.post("/:id/ajustes", async (req, res) => {
         res.status(500).json({ error: "No se pudo registrar el ajuste" });
     }
 });
-
-
-
-
-
 
 
 module.exports = router;

@@ -286,7 +286,6 @@ btnNuevo.addEventListener("click", async function () {
 btnEditar.addEventListener("click", function () {
 
     if (clienteSeleccionado === null) {
-        //alert("Seleccione un cliente para editar.");
         mostrarAviso('Seleccioná un cliente para editar', 'alerta');
         return;
     }
@@ -303,7 +302,6 @@ btnEditar.addEventListener("click", function () {
     apellido.focus();
     apellido.select();
 
-    //document.getElementById("tituloFormulario").textContent = "Editar cliente";
     cargarFormulario(clienteSeleccionado);
 });
 

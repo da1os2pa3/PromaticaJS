@@ -320,6 +320,34 @@ body {
 
 
 
+/* Reglas para los botones de los SEL de Python (clientes, articulos, ....) */
+/* Sin borde ni fondo propios (border, background), y con cursor: pointer.
+Relleno lateral cómodo (padding), y que ocupe toda la altura del campo (align-self: stretch).
+Un borde izquierdo fino (border-left) para separarlo del campo, del mismo color que el borde del contenedor (#cbd5e0).
+Color del ícono y un :hover con un fondo suave. Usá las variables de color que ya usás en el proyecto. */
+
+.btn-buscar-sel {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0px 12px;
+    align-self: stretch;
+    border-left: 1px solid #cbd5e0;
+    color: #a0aec0
+}
+
+
+.btn-buscar-sel:hover {
+    background-color: var(--color-primario-hover);
+    color: #f8fafc;
+}
+
+
+
+
+
+
+
 /* Título del formulario: ícono + nombre, con una línea gris debajo */
 .titulo-seccion {
     display: flex;

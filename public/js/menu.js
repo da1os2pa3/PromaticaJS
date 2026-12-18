@@ -1,5 +1,9 @@
 // Lista de opciones del menú: para sumar una opción, se agrega una línea acá
 const opcionesMenu = [
+    { texto: "Proveedores", icono: "🚚", url: "/proveedores.html" },
+    { texto: "Marcas", icono: "🫟", url: "/marcas.html" },
+    { texto: "Rubros", icono: "📇", url: "/rubros.html" },
+    { texto: "Tipos de equipos", icono: "🖥️", url: "/tipos_equipos.html" },
     { texto: "Configuración", icono: "settings", url: "/settings.html" },
     { texto: "Acerca de", icono: "info", url: "/acerca.html" },
     { texto: "Cerrar Sesion", icono: "mode_off_on", url: "/despedida.html" }

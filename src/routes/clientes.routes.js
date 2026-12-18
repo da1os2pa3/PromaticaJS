@@ -76,7 +76,7 @@ router.get("/", async (req, res) => {
 
 
 // ============================================================================
-// GET - Aqui se obtiene el proximo numeo de codigo para el cliente
+// GET - Aqui se obtiene el proximo numero de codigo para el cliente
 // ============================================================================
 router.get("/proximo-codigo", async (req, res) => {
     try {

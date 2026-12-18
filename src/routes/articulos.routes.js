@@ -153,16 +153,6 @@ router.get("/codbar/:codbar", async (req, res) => {
 
 
 
-
-
-
-
-
-
-
-
-
-
 // ------------------------------------------------------------------------------------------
 // Qué hace tu ruta /:id/precios:
 // Primera consulta: busca el artículo.

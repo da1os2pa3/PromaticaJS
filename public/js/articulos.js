@@ -363,10 +363,10 @@ async function iniciar() {
 
     cargarArticulos();
 
-    await cargarSelect('/api/marcas', filtrarMarca);
-    await cargarSelect('/api/rubros', filtrarRubro);
-    await cargarSelect('/api/marcas', selectMarcForm);
-    await cargarSelect('/api/rubros', selectRubForm);
+    await cargarSelect('/api/marcas/combo', filtrarMarca);
+    await cargarSelect('/api/rubros/combo', filtrarRubro);
+    await cargarSelect('/api/marcas/combo', selectMarcForm);
+    await cargarSelect('/api/rubros/combo', selectRubForm);
 
     await cargarGenerales();
 
@@ -472,18 +472,18 @@ document.getElementById("btnIrAbajo").addEventListener("click", () => {
 // -------------------------------------------------------------------------------------------
 // Cargar el select de rubros ----------------------------------------------------------------
 // -------------------------------------------------------------------------------------------
-async function cargarSelectRubros() {
-    const url = '/api/rubros';
-    const response = await fetch(url);
-    const rubros = await response.json();
+// async function cargarSelectRubros() {
+//     const url = '/api/rubros';
+//     const response = await fetch(url);
+//     const rubros = await response.json();
 
-    rubros.forEach(d => {
-        const option = document.createElement("option");
-        option.value = d.id;
-        option.textContent = d.nombre;
-        filtrarRubro.appendChild(option);
-    });
-}
+//     rubros.forEach(d => {
+//         const option = document.createElement("option");
+//         option.value = d.id;
+//         option.textContent = d.nombre;
+//         filtrarRubro.appendChild(option);
+//     });
+// }
 
 
 // -------------------------------------------------------------------------------------------
@@ -791,16 +791,14 @@ formulario.addEventListener("submit", async function (event) {
 
     try {
 
-
-        console.log(datos);
-
-
+        // response es una constante que guarda la respuesta del servidor
         const response = await fetch(url, {
             method: metodo,
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(datos)
         })
 
+        // guardo en data dicha respuesta de arribane formato json
         const data = await response.json();
 
         if (!response.ok) {

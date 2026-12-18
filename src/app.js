@@ -34,19 +34,28 @@ app.use("/api/settings", settingsRoutes);
 const ctacteRouter = require("./routes/ctacte.routes");
 app.use("/api/ctacte", ctacteRouter);
 
-
-
 // Rutas articulos -----------------------------------------------------------------
 const articulosRoutes = require("./routes/articulos.routes");
 app.use("/api/articulos", articulosRoutes);
 
-// Rutas rubtros -------------------------------------------------------------------
+const proveedoresRoutes = require("./routes/proveedores.routes");
+app.use("/api/proveedores", proveedoresRoutes);
+
+// Rutas rubros -------------------------------------------------------------------
 const rubrosRoutes = require("./routes/rubros.routes");
 app.use("/api/rubros", rubrosRoutes);
 
 // Rutas marcas -------------------------------------------------------------------
 const marcasRoutes = require("./routes/marcas.routes");
 app.use("/api/marcas", marcasRoutes);
+
+// Rutas tipos equipos ------------------------------------------------------------
+const tipos_equiposRoutes = require("./routes/tipos_equipos.routes");
+app.use("/api/tipos_equipos", tipos_equiposRoutes);
+
+// Rutas ordenes de reparacion ----------------------------------------------------
+const ordenes_reparacionRoutes = require("./routes/ordenes-reparacion.routes");
+app.use("/api/ordenes-reparacion", ordenes_reparacionRoutes);
 
 
 
